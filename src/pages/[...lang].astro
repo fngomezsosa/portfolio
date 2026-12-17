@@ -1,0 +1,131 @@
+---
+/**
+ * One page, en dos idiomas desde esta única plantilla:
+ *   /     → español (por defecto)
+ *   /en/  → inglés
+ * getStaticPaths genera las dos rutas en el build; los textos salen de
+ * src/i18n/translations.ts. Las secciones son componentes React que Astro renderiza a
+ * HTML en el build. Solo dos islands cargan JavaScript en el navegador:
+ *   - Header (client:load): menú, sección activa y selector de idioma.
+ *   - TechCarousel (client:visible): se hidrata recién cuando el stack entra en pantalla.
+ * Los islands reciben sus textos por props: el diccionario no viaja al navegador.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/islands/Header';
+import TechCarousel from '../components/islands/TechCarousel';
+import { Hero, HERO_IMAGE_SIZES } from '../components/sections/Hero';
+import { About } from '../components/sections/About';
+import { Projects, type ProjectImages } from '../components/sections/Projects';
+import { Architecture } from '../components/sections/Architecture';
+import { VitrinaAI } from '../components/sections/VitrinaAI';
+import { Quality } from '../components/sections/Quality';
+import { Stack } from '../components/sections/Stack';
+import { Experience } from '../components/sections/Experience';
+import { Contact } from '../components/sections/Contact';
+import { Footer } from '../components/sections/Footer';
+import { optimize } from '../lib/images';
+import { links, site } from '../config/site';
+import { projects } from '../data/projects';
+import { getDict, langPaths, LANG_STORAGE_KEY, type Lang } from '../i18n/translations';
+
+import desk from '../assets/escritorio-mate.jpg';
+import photo from '../assets/federico-gomez.jpg';
+import tupropiaIcon from '../assets/logos/tupropia-icono.png';
+import tuagenciaIcon from '../assets/logos/tuagencia-icono.png';
+import gptechIcon from '../assets/logos/gptech-icono.png';
+
+export const getStaticPaths = (() => [
+  { params: { lang: undefined }, props: { lang: 'es' as Lang } },
+  { params: { lang: 'en' }, props: { lang: 'en' as Lang } },
+]) satisfies GetStaticPaths;
+
+const { lang } = Astro.props;
+const dict = getDict(lang);
+
+// Imágenes optimizadas en el build (WebP, varios anchos para srcset).
+const heroImage = await optimize(desk, [640, 960, 1280, 1672]);
+const aboutPhoto = await optimize(photo, [320, 480, 660]);
+const gptechSmall = await optimize(gptechIcon, [96, 192]);
+const chatIcons: Record<string, Awaited<ReturnType<typeof optimize>>> = {
+  tupropia: await optimize(tupropiaIcon, [48]),
+  tuagencia: await optimize(tuagenciaIcon, [48]),
+};
+const projectImages: Record<string, ProjectImages> = Object.fromEntries(
+  await Promise.all(
+    projects.map(async (p) => [
+      p.id,
+      {
+        logo: p.logo ? await optimize(p.logo, [320, 480, 640]) : undefined,
+        icon: chatIcons[p.id],
+        // Sin logo propio: línea "Producto de GP Tech" con el logo chico de GP Tech.
+        company: p.logo ? undefined : gptechSmall,
+      },
+    ]),
+  ),
+);
+
+// schema.org/Person para buscadores.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.fullName,
+  alternateName: site.name,
+  jobTitle: dict.hero.role,
+  url: new URL(langPaths[lang], Astro.site).href,
+  email: `mailto:${links.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Buenos Aires', addressCountry: 'AR' },
+  sameAs: [links.linkedin],
+  worksFor: { '@type': 'Organization', name: 'GP Tech', url: links.gptech },
+  knowsAbout: [
+    'Python',
+    'Django',
+    'Django REST Framework',
+    'FastAPI',
+    'LLMs',
+    'AI Agents',
+    'RAG',
+    'pgvector',
+    'LangChain',
+    'LangGraph',
+    'AWS',
+  ],
+};
+
+const headerLabels = {
+  nav: dict.ui.nav,
+  navAria: dict.ui.navAria,
+  navMenuAria: dict.ui.navMenuAria,
+  openMenu: dict.ui.openMenu,
+  closeMenu: dict.ui.closeMenu,
+  talk: dict.ui.talk,
+  goHome: dict.ui.goHome,
+  langAria: dict.ui.langAria,
+  langNames: dict.ui.langNames,
+};
+const carouselLabels = {
+  carouselAria: dict.stack.carouselAria,
+  trackAria: dict.stack.trackAria,
+  prev: dict.stack.prev,
+  next: dict.stack.next,
+  pause: dict.stack.pause,
+};
+---
+
+<BaseLayout lang={lang} multilingual jsonLd={person} preloadImage={{ srcSet: heroImage.srcSet, sizes: HERO_IMAGE_SIZES }}>
+  <Header client:load lang={lang} labels={headerLabels} langPaths={langPaths} storageKey={LANG_STORAGE_KEY} />
+  <main id="contenido" tabindex="-1">
+    <Hero image={heroImage} lang={lang} />
+    <About photo={aboutPhoto} lang={lang} />
+    <Projects images={projectImages} lang={lang} />
+    <Architecture lang={lang} />
+    <VitrinaAI lang={lang} />
+    <Quality lang={lang} />
+    <Stack lang={lang}>
+      <TechCarousel client:visible labels={carouselLabels} techNames={dict.stack.techNames} />
+    </Stack>
+    <Experience lang={lang} />
+    <Contact gptechIcon={gptechSmall} lang={lang} />
+  </main>
+  <Footer gptechIcon={gptechSmall} year={new Date().getFullYear()} lang={lang} />
+</BaseLayout>

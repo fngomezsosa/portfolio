@@ -5,8 +5,9 @@
  */
 import { ArrowDown, Brain, Download, Rocket } from 'lucide-react';
 import { siPython } from 'simple-icons';
-import { links, site } from '../../config/site';
-import { heroHighlights } from '../../data/about';
+import { cvFiles, site } from '../../config/site';
+import { heroHighlightIcons } from '../../data/about';
+import { getDict, type Lang } from '../../i18n/translations';
 import type { ResponsiveImage } from '../../lib/images';
 import { Button } from '../ui/Button';
 import { BrandIcon } from '../ui/Icons';
@@ -45,7 +46,8 @@ function TypedText({ text, offset }: { text: string; offset: number }) {
   );
 }
 
-export function Hero({ image }: { image: ResponsiveImage }) {
+export function Hero({ image, lang }: { image: ResponsiveImage; lang: Lang }) {
+  const t = getDict(lang).hero;
   const [first, ...rest] = site.name.split(' ');
   const last = rest.join(' ');
   const cursorDelay = TYPE_START_MS + (first.length + last.length) * TYPE_STEP_MS;
@@ -65,7 +67,7 @@ export function Hero({ image }: { image: ResponsiveImage }) {
       </div>
 
       <div className={`container ${styles.content}`}>
-        <p className={styles.badge}>{site.role}</p>
+        <p className={styles.badge}>{t.role}</p>
         {/*
           El nombre completo está en el HTML (buscadores, sin JS). aria-label da el nombre
           accesible; los caracteres sueltos van aria-hidden para que no se lean de a uno.
@@ -83,23 +85,24 @@ export function Hero({ image }: { image: ResponsiveImage }) {
             />
           </span>
         </h1>
-        <p className={styles.description}>{site.description}</p>
+        <p className={styles.description}>{t.description}</p>
+        <p className={styles.availability}>{t.availability}</p>
 
-        <ul className={styles.highlights} aria-label="Especialidades">
-          {heroHighlights.map((h) => (
-            <li key={h.label}>
-              <span className={styles.highlightIcon}>{highlightIcons[h.icon]}</span>
-              {h.label}
+        <ul className={styles.highlights} aria-label={t.highlightsAria}>
+          {heroHighlightIcons.map((icon, i) => (
+            <li key={icon}>
+              <span className={styles.highlightIcon}>{highlightIcons[icon]}</span>
+              {t.highlights[i]}
             </li>
           ))}
         </ul>
 
         <div className={styles.actions}>
           <Button href="#sobre-mi" iconEnd={<ArrowDown size={18} aria-hidden="true" />}>
-            Conocé más sobre mí
+            {t.ctaAbout}
           </Button>
-          <Button href={links.cv} download variant="outline" icon={<Download size={18} aria-hidden="true" />}>
-            Descargar CV
+          <Button href={cvFiles[lang]} download variant="outline" icon={<Download size={18} aria-hidden="true" />}>
+            {t.downloadCv}
           </Button>
         </div>
       </div>

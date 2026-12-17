@@ -113,6 +113,13 @@
   line-height: 1.5;
 }
 
+.availability {
+  margin-top: 0.75rem;
+  color: var(--accent);
+  font-size: 0.975rem;
+  font-weight: 600;
+}
+
 .highlights {
   display: flex;
   flex-wrap: wrap;

@@ -1,92 +1,27 @@
 /**
- * Proyectos destacados. Regla: solo funcionalidades implementadas.
- * Si se suma algo planificado, va en `planned` (se muestra separado y rotulado).
- * Estado confirmado por Federico: todo lo listado en `features` está implementado y desplegado.
+ * Sistemas de GP Tech (sección "GP Tech"). Solo estructura: los textos (tagline,
+ * descripción, funcionalidades, chat ilustrativo) están en src/i18n/translations.ts
+ * (gptech.projects), con la misma clave que `id`.
+ * Regla: solo funcionalidades implementadas.
  */
 import type { ImageMetadata } from 'astro';
 import tupropiaLogo from '../assets/logos/tupropia-logo.png';
 import tuagenciaLogo from '../assets/logos/tuagencia-logo.png';
 
-export type ProjectTheme = 'tupropia' | 'tuagencia' | 'gptech';
-
-export interface ChatPreview {
-  title: string;
-  messages: { from: 'bot' | 'user'; text: string }[];
-}
+export type ProjectId = 'tupropia' | 'tuagencia' | 'vitrina';
 
 export interface Project {
-  id: string;
+  id: ProjectId;
+  /** Nombre visible: si hay logo, es su texto alternativo. */
   name: string;
-  theme: ProjectTheme;
-  logo: ImageMetadata;
-  logoAlt: string;
-  /** El logo ya incluye el nombre del producto (no repetir el texto visible). */
-  logoHasName: boolean;
-  tagline: string;
-  description: string;
-  featuresTitle: string;
-  features: string[];
-  planned?: string[];
-  /** Vista ilustrativa de una conversación (decorativa). */
-  chat?: ChatPreview;
-  link?: { label: string; href: string };
+  /** Logo oficial; sin logo, la tarjeta muestra el nombre como texto. */
+  logo?: ImageMetadata;
+  /** Muestra el teléfono con la conversación ilustrativa (decorativa). */
+  chat: boolean;
 }
 
-/** Línea debajo del título de la sección. */
-export const projectsCompanyNote = 'TuPropIA y TuAgencIA son productos de GP Tech';
-
 export const projects: Project[] = [
-  {
-    id: 'tupropia',
-    name: 'TuPropIA',
-    theme: 'tupropia',
-    logo: tupropiaLogo,
-    logoAlt: 'TuPropIA',
-    logoHasName: true,
-    tagline: 'CRM inmobiliario con IA',
-    description:
-      'Automatización de consultas y gestión de leads inmobiliarios mediante agentes de Inteligencia Artificial.',
-    featuresTitle: 'Funcionalidades',
-    features: [
-      'Agentes conversacionales',
-      'WhatsApp e Instagram',
-      'Integración con Tokko',
-      'Calificación automática de contactos',
-      'Gestión de conversaciones',
-      'Arquitectura SaaS multitenant',
-    ],
-    chat: {
-      title: 'Inmobiliaria',
-      messages: [
-        { from: 'bot', text: '¡Hola! ¿En qué podemos ayudarte?' },
-        { from: 'user', text: 'Quiero ver propiedades' },
-      ],
-    },
-  },
-  {
-    id: 'tuagencia',
-    name: 'TuAgencIA',
-    theme: 'tuagencia',
-    logo: tuagenciaLogo,
-    logoAlt: 'TuAgencIA',
-    logoHasName: true,
-    tagline: 'CRM para concesionarias con IA',
-    description:
-      'Una solución tecnológica para automatizar consultas, gestionar potenciales compradores y potenciar las ventas del sector automotor.',
-    featuresTitle: 'Funcionalidades',
-    features: [
-      'Agentes de IA',
-      'Gestión de leads',
-      'Automatización de consultas',
-      'Integración con canales de comunicación',
-      'Integración con Mercado Libre',
-    ],
-    chat: {
-      title: 'Concesionaria',
-      messages: [
-        { from: 'bot', text: '¿En qué podemos ayudarte?' },
-        { from: 'user', text: 'Busco un auto usado' },
-      ],
-    },
-  },
+  { id: 'tupropia', name: 'TuPropIA', logo: tupropiaLogo, chat: true },
+  { id: 'tuagencia', name: 'TuAgencIA', logo: tuagenciaLogo, chat: true },
+  { id: 'vitrina', name: 'Vitrina', chat: false },
 ];

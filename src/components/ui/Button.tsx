@@ -14,10 +14,24 @@ interface ButtonProps {
   ariaLabel?: string;
   /** Descarga el archivo en lugar de abrirlo (atributo HTML `download`). */
   download?: boolean;
+  /** Texto para lectores de pantalla en enlaces externos. */
+  newTabLabel?: string;
 }
 
 /** Enlace con aspecto de botón (píldora). */
-export function Button({ href, children, variant = 'primary', size = 'md', external, icon, iconEnd, className, ariaLabel, download }: ButtonProps) {
+export function Button({
+  href,
+  children,
+  variant = 'primary',
+  size = 'md',
+  external,
+  icon,
+  iconEnd,
+  className,
+  ariaLabel,
+  download,
+  newTabLabel = '(se abre en una pestaña nueva)',
+}: ButtonProps) {
   return (
     <a
       href={href}
@@ -29,7 +43,7 @@ export function Button({ href, children, variant = 'primary', size = 'md', exter
       {icon}
       <span>{children}</span>
       {iconEnd}
-      {external && <span className="visually-hidden"> (se abre en una pestaña nueva)</span>}
+      {external && <span className="visually-hidden"> {newTabLabel}</span>}
     </a>
   );
 }

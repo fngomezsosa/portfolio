@@ -12,7 +12,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
-  use: { baseURL: `http://localhost:${PORT}` },
+  // locale es-AR: la primera visita a / respeta el idioma del navegador (los tests de inglés lo cambian).
+  use: { baseURL: `http://localhost:${PORT}`, locale: 'es-AR' },
   projects: [
     {
       name: 'mobile-375',

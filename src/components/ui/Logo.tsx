@@ -1,8 +1,17 @@
 import styles from './Logo.module.css';
 import { site } from '../../config/site';
 
-/** Identidad personal: monograma + nombre. Marca propia, no la de GP-Tech. */
-export function Logo({ compact = false, href = '#inicio' }: { compact?: boolean; href?: string }) {
+/** Identidad personal: monograma + nombre. Marca propia, no la de GP Tech. */
+export function Logo({
+  compact = false,
+  href = '#inicio',
+  homeLabel = 'ir al inicio',
+}: {
+  compact?: boolean;
+  href?: string;
+  /** Texto para lectores de pantalla, según el idioma. */
+  homeLabel?: string;
+}) {
   const [first, ...rest] = site.name.split(' ');
   return (
     <a href={href} className={styles.logo}>
@@ -16,7 +25,7 @@ export function Logo({ compact = false, href = '#inicio' }: { compact?: boolean;
           {first} <span className="text-gradient">{rest.join(' ')}</span>
         </span>
       )}
-      <span className="visually-hidden">, ir al inicio</span>
+      <span className="visually-hidden">, {homeLabel}</span>
     </a>
   );
 }

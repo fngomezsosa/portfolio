@@ -1,24 +1,29 @@
 import { ArrowUpRight, Mail } from 'lucide-react';
-import { links, mailto, site } from '../../config/site';
+import { links, mailto } from '../../config/site';
+import { getDict, type Lang } from '../../i18n/translations';
 import type { ResponsiveImage } from '../../lib/images';
 import { Button } from '../ui/Button';
 import { LinkedInIcon, WhatsAppIcon } from '../ui/Icons';
 import styles from './Contact.module.css';
 
-export function Contact({ gptechIcon }: { gptechIcon: ResponsiveImage }) {
+export function Contact({ gptechIcon, lang }: { gptechIcon: ResponsiveImage; lang: Lang }) {
+  const dict = getDict(lang);
+  const t = dict.contact;
+  const newTab = dict.ui.newTab;
   return (
     <section id="contacto" className="section" aria-labelledby="contacto-title">
       <div className="container">
         <div className={`card ${styles.card}`} data-reveal>
           <div className={styles.main}>
             <h2 id="contacto-title" className={styles.title}>
-              ¿Hablamos?
+              {t.title}
             </h2>
-            <p className={styles.text}>Estoy abierto a nuevas oportunidades, proyectos tecnológicos y colaboraciones.</p>
-            <p className={styles.text}>{site.availability}</p>
+            <p className={styles.text}>{t.text}</p>
+            <p className={styles.availability}>{t.availability}</p>
+            <p className={styles.text}>{t.profile}</p>
             <ul className={styles.buttons}>
               <li>
-                <Button href={links.linkedin} external variant="outline" icon={<LinkedInIcon size={20} />}>
+                <Button href={links.linkedin} external newTabLabel={newTab} variant="outline" icon={<LinkedInIcon size={20} />}>
                   LinkedIn
                 </Button>
               </li>
@@ -28,7 +33,13 @@ export function Contact({ gptechIcon }: { gptechIcon: ResponsiveImage }) {
                 </Button>
               </li>
               <li>
-                <Button href={links.whatsapp} external variant="outline" icon={<WhatsAppIcon size={20} className={styles.whatsapp} />}>
+                <Button
+                  href={links.whatsapp}
+                  external
+                  newTabLabel={newTab}
+                  variant="outline"
+                  icon={<WhatsAppIcon size={20} className={styles.whatsapp} />}
+                >
                   WhatsApp
                 </Button>
               </li>
@@ -48,13 +59,20 @@ export function Contact({ gptechIcon }: { gptechIcon: ResponsiveImage }) {
                 decoding="async"
               />
               <div>
-                <h3 id="contacto-gptech">GP-Tech</h3>
-                <p>Innovación. Tecnología. Soluciones.</p>
+                <h3 id="contacto-gptech">GP Tech</h3>
+                <p>{t.gptechTagline}</p>
               </div>
             </div>
-            <p className={styles.gptechText}>De desarrollador a creador de productos tecnológicos. Co-fundador de GP-Tech.</p>
-            <Button href={links.gptech} external variant="outline" size="sm" iconEnd={<ArrowUpRight size={16} aria-hidden="true" />}>
-              Conocé más
+            <p className={styles.gptechText}>{t.gptechText}</p>
+            <Button
+              href={links.gptech}
+              external
+              newTabLabel={newTab}
+              variant="outline"
+              size="sm"
+              iconEnd={<ArrowUpRight size={16} aria-hidden="true" />}
+            >
+              {t.gptechCta}
             </Button>
           </aside>
         </div>

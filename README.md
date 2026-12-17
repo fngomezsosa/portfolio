@@ -1,11 +1,11 @@
 # Portfolio · Federico Gómez
 
 Portfolio personal one page: **Desarrollador Backend Python | IA y agentes**.
-Sitio estático hecho con **Astro + React + TypeScript**, publicado en **https://federicogomez.dev** (Render Static Site).
+Sitio estático hecho con **Astro + React + TypeScript**, publicado en **https://federicogomez.dev** (Render Static Site),
+en español (`/`) e inglés (`/en/`).
 
-| Lighthouse (mobile) | Performance | Accessibility | Best Practices | SEO |
-| ------------------- | ----------- | ------------- | -------------- | --- |
-| Home                | 98          | 100           | 100            | 100 |
+> **TODO (Lighthouse):** medir Lighthouse mobile sobre el sitio publicado, guardar el reporte en el repo y recién
+> entonces publicar los puntajes acá.
 
 ## Cómo ejecutarlo
 
@@ -34,23 +34,26 @@ navegador (*islands*):
 
 ```
 src/
+├── i18n/translations.ts  # TODOS los textos, en español e inglés (un diccionario por idioma)
 ├── config/
-│   ├── site.ts           # nombre, rol, email, LinkedIn, WhatsApp, CV, URL de GP-Tech
+│   ├── site.ts           # nombre, email, LinkedIn, WhatsApp, URL de GP Tech, CVs por idioma
 │   └── navigation.ts     # secciones del menú (en el orden de la página)
-├── data/
-│   ├── about.ts          # texto e indicadores de "Sobre mí" y del hero
-│   ├── projects.ts       # TuPropIA, TuAgencIA, GP-Tech (funcionalidades implementadas)
-│   ├── experience.ts     # trayectoria (fuente: CV)
+├── data/                 # solo estructura (íconos, logos, fechas); el texto está en i18n
+│   ├── about.ts          # íconos de "Sobre mí" y del hero
+│   ├── projects.ts       # sistemas de GP Tech: TuPropIA, TuAgencIA, Vitrina
+│   ├── architecture.ts   # íconos del caso de arquitectura de TuPropIA
+│   ├── experience.ts     # trayectoria: fechas de cada puesto (fuente: CV)
 │   └── stack.ts          # tecnologías por categoría + íconos
 ├── assets/               # foto, imagen del escritorio y logos originales (Astro los optimiza)
 ├── components/
 │   ├── ui/               # Button, SectionHeading, Logo, TechIcon, íconos de marca
-│   ├── sections/         # Hero, About, Projects, Stack, Experience, Contact, Footer
+│   ├── sections/         # Hero, About, Projects (GP Tech), Architecture, VitrinaAI, Quality,
+│   │                     # Stack, Experience, Contact, Footer
 │   └── islands/          # Header, TechCarousel  ← únicos con JavaScript en el navegador
 ├── layouts/BaseLayout.astro   # <head>: SEO, Open Graph, fuente; animación de aparición
 ├── lib/images.ts         # optimización de imágenes para componentes React
 ├── pages/
-│   ├── index.astro       # arma la página y optimiza las imágenes
+│   ├── [...lang].astro   # una sola plantilla que genera / (español) y /en/ (inglés)
 │   ├── 404.astro
 │   └── robots.txt.ts     # endpoint estático
 └── styles/global.css     # tokens de diseño (colores, espacios, radios)
@@ -62,17 +65,25 @@ Los estilos de cada componente están en su `*.module.css` (CSS Modules: clases 
 
 No hace falta tocar componentes:
 
-- **Datos de contacto y enlaces:** `src/config/site.ts`.
-- **Proyectos:** `src/data/projects.ts`. Solo funcionalidades implementadas en `features`; lo planificado va en
-  `planned`, que se muestra separado con el rótulo "Planificado".
-- **Experiencia:** `src/data/experience.ts`. La duración de cada puesto se calcula sola; el puesto actual se
-  calcula hasta la fecha del build.
+- **Textos (en los dos idiomas):** `src/i18n/translations.ts`. Cada texto existe en `es` y en `en`, con la
+  misma estructura; TypeScript avisa si a un idioma le falta algo. En inglés, idiomas: "English: technical
+  reading and writing" (nunca declarar fluidez).
+- **Datos de contacto, enlaces y CVs:** `src/config/site.ts`.
+- **Sistemas de GP Tech:** `src/data/projects.ts` (estructura) y `gptech.projects` en las traducciones. Solo
+  funcionalidades implementadas.
+- **Experiencia:** fechas en `src/data/experience.ts`; textos en `experience.jobs` de las traducciones. La
+  duración de cada puesto terminado se calcula sola; el puesto actual no muestra duración.
 - **Stack:** `src/data/stack.ts`. Los íconos de marca son de [Simple Icons](https://simpleicons.org) (CC0);
   AWS, OpenAI y los conceptos sin marca (LLMs, RAG…) usan íconos genéricos de [Lucide](https://lucide.dev).
 - **Imágenes:** reemplazar el archivo en `src/assets/` con el mismo nombre. Astro genera WebP en varios tamaños.
 
 ## Funcionalidades
 
+- **Idioma ES / EN:** rutas `/` y `/en/` generadas desde una sola plantilla (`src/pages/[...lang].astro`), con
+  `lang`, título, descripción y `hreflang` por idioma. Selector ES | EN en el header; la preferencia se guarda en
+  `localStorage`. En la primera visita a `/` se usa el idioma del navegador; un link directo a `/en/` siempre se
+  respeta, y los buscadores no se redirigen.
+- **GitHub:** no se muestra (los repos son privados). En `src/config/site.ts` está comentado cómo reactivarlo.
 - **Header sticky** con la sección activa resaltada; menú hamburguesa en mobile y tablet (Esc cierra y devuelve el
   foco al botón).
 - **Desplazamiento suave** entre secciones (desactivado con `prefers-reduced-motion`).
@@ -164,8 +175,9 @@ npm run preview    # para revisar dist/ en el navegador
 
 ### Cómo actualizar el CV
 
-Reemplazar `public/Federico_Gomez_CV.pdf` por la versión nueva **conservando exactamente ese nombre**: lo usa `cv`
-en `src/config/site.ts` y de ahí el botón "Descargar CV" del hero. Si el archivo tiene otro nombre, el botón
+Hay un CV por idioma: `public/CV_Federico_Gomez_IA_ES.pdf` y `public/CV_Federico_Gomez_IA_EN.pdf`. Reemplazar el
+que corresponda **conservando exactamente el nombre**: lo usa `cvFiles` en `src/config/site.ts` y de ahí el botón
+"Descargar CV" del hero, que elige el archivo según el idioma de la página. Si el archivo tiene otro nombre, el botón
 lleva a un 404. Después, push a `main`.
 
 ## Formulario de contacto (pendiente)

@@ -83,12 +83,47 @@
   color: var(--on-accent);
 }
 
+/* Selector de idioma ES | EN */
+.lang {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.langItem {
+  display: inline-flex;
+  align-items: center;
+}
+
+.langSep {
+  color: var(--border-strong);
+  padding-inline: 0.1rem;
+}
+
+.langLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline: 0.4rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.langLink:hover {
+  color: var(--text);
+}
+
+.langActive {
+  color: var(--accent);
+}
+
 .burger {
   display: grid;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  margin-left: auto;
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   background: rgb(46 229 157 / 0.05);
@@ -136,11 +171,6 @@
 @media (min-width: 640px) {
   .cta {
     display: inline-flex;
-    margin-left: auto;
-  }
-
-  .burger {
-    margin-left: 0;
   }
 }
 
@@ -150,7 +180,7 @@
     display: block;
   }
 
-  .cta {
+  .lang {
     margin-left: 0;
   }
 

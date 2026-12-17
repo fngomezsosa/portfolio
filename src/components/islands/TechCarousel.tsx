@@ -18,7 +18,23 @@ const SPEED = 38;
 /** Tiempo sin interacción antes de reanudar tras un toque o una flecha. */
 const RESUME_AFTER_MS = 2500;
 
-export default function TechCarousel() {
+export interface CarouselLabels {
+  carouselAria: string;
+  trackAria: string;
+  prev: string;
+  next: string;
+  pause: string;
+}
+
+/** Los textos llegan por props (no se importa el diccionario: no viaja al navegador). */
+export default function TechCarousel({
+  labels,
+  techNames = {},
+}: {
+  labels: CarouselLabels;
+  /** Nombres de tecnología que cambian según el idioma. */
+  techNames?: Record<string, string>;
+}) {
   const trackRef = useRef<HTMLDivElement>(null);
   const position = useRef(0);
   const hovering = useRef(false);
@@ -105,7 +121,7 @@ export default function TechCarousel() {
         <span className={styles.icon}>
           <TechIcon icon={tech.icon} />
         </span>
-        <span className={styles.name}>{tech.name}</span>
+        <span className={styles.name}>{techNames[tech.name] ?? tech.name}</span>
       </li>
     ));
 
@@ -116,7 +132,7 @@ export default function TechCarousel() {
       className={styles.carousel}
       role="region"
       aria-roledescription="carrusel"
-      aria-label="Tecnologías con las que trabajo"
+      aria-label={labels.carouselAria}
       onMouseEnter={() => (hovering.current = true)}
       onMouseLeave={() => (hovering.current = false)}
       onFocus={() => (focused.current = true)}
@@ -128,7 +144,7 @@ export default function TechCarousel() {
         ref={trackRef}
         className={styles.track}
         tabIndex={0}
-        aria-label="Lista de tecnologías (desplazable)"
+        aria-label={labels.trackAria}
         onScroll={onScroll}
         onPointerDown={() => (holdUntil.current = performance.now() + RESUME_AFTER_MS)}
         data-testid="tech-track"
@@ -142,7 +158,7 @@ export default function TechCarousel() {
       <div className={styles.controls}>
         <button type="button" className={styles.control} onClick={() => step(-1)}>
           <ChevronLeft size={20} aria-hidden="true" />
-          <span className="visually-hidden">Tecnologías anteriores</span>
+          <span className="visually-hidden">{labels.prev}</span>
         </button>
         {ready && !reducedMotion && (
           <button
@@ -152,12 +168,12 @@ export default function TechCarousel() {
             aria-pressed={userPaused}
           >
             {autoplayOn ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
-            <span className="visually-hidden">Pausar el movimiento automático</span>
+            <span className="visually-hidden">{labels.pause}</span>
           </button>
         )}
         <button type="button" className={styles.control} onClick={() => step(1)}>
           <ChevronRight size={20} aria-hidden="true" />
-          <span className="visually-hidden">Tecnologías siguientes</span>
+          <span className="visually-hidden">{labels.next}</span>
         </button>
       </div>
     </div>

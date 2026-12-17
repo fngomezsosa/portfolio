@@ -39,6 +39,11 @@
   margin-top: 0.75rem;
 }
 
+.availability {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .whatsapp {
   color: #25d366;
 }

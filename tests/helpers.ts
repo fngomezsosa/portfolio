@@ -6,10 +6,26 @@ import type { Page } from '@playwright/test';
  */
 export async function scrollThrough(page: Page) {
   await page.evaluate(async () => {
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const step = window.innerHeight * 0.6;
     for (let y = 0; y < document.body.scrollHeight; y += step) {
       window.scrollTo({ top: y, behavior: 'instant' });
       await new Promise((r) => setTimeout(r, 60));
+    }
+    // Con la máquina cargada, un elemento puede cruzar la pantalla entre dos cuadros sin que
+    // el IntersectionObserver lo registre (le pasaría igual a un usuario que scrollea muy rápido:
+    // aparece cuando lo vuelve a ver). Se lleva a pantalla, uno por uno, lo que quedó pendiente.
+    const pending = () => [
+      ...[...document.querySelectorAll<HTMLElement>('[data-reveal]')].filter(
+        (el) => document.documentElement.classList.contains('reveal-ready') && !el.classList.contains('is-visible'),
+      ),
+      ...[...document.images].filter((img) => !img.complete || img.naturalWidth === 0),
+    ];
+    for (let round = 0; round < 3 && pending().length; round++) {
+      for (const el of pending()) {
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        await frame();
+      }
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
   });

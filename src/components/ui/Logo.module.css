@@ -29,3 +29,18 @@
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
+
+/*
+ * Pantallas muy angostas (< 360px): solo el monograma, para que entren el selector de
+ * idioma y el botón del menú. El nombre sigue disponible para lectores de pantalla.
+ */
+@media (max-width: 359px) {
+  .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}

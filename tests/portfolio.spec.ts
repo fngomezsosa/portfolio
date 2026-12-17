@@ -22,6 +22,7 @@ test.describe('Hero', () => {
     ).toBeVisible();
     const highlights = page.getByRole('list', { name: 'Especialidades' }).getByRole('listitem');
     await expect(highlights).toHaveText(['Python', 'IA & Agentes', 'Productos SaaS']);
+    await expect(page.locator('#inicio').getByText('Disponibilidad inmediata · Busco relación de dependencia')).toBeVisible();
     await expect(page.getByRole('link', { name: /Conocé más sobre mí/ })).toBeInViewport();
   });
 
@@ -29,7 +30,7 @@ test.describe('Hero', () => {
     await page.goto('/');
     const cv = page.locator('#inicio').getByRole('link', { name: 'Descargar CV' });
     await expect(cv).toBeInViewport();
-    await expect(cv).toHaveAttribute('href', '/Federico_Gomez_CV.pdf');
+    await expect(cv).toHaveAttribute('href', '/CV_Federico_Gomez_IA_ES.pdf');
     await expect(cv).toHaveAttribute('download', '');
     const cta = await page.getByRole('link', { name: /Conocé más sobre mí/ }).boundingBox();
     const box = (await cv.boundingBox())!;
@@ -37,8 +38,8 @@ test.describe('Hero', () => {
     expect(Math.abs(box.y - cta!.y) < 4 || box.y > cta!.y).toBe(true);
     const download = page.waitForEvent('download');
     await cv.click();
-    expect((await download).suggestedFilename()).toBe('Federico_Gomez_CV.pdf');
-    const response = await request.get('/Federico_Gomez_CV.pdf');
+    expect((await download).suggestedFilename()).toBe('CV_Federico_Gomez_IA_ES.pdf');
+    const response = await request.get('/CV_Federico_Gomez_IA_ES.pdf');
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('application/pdf');
   });
@@ -55,7 +56,9 @@ test.describe('Hero', () => {
 
   test('nombre: se escribe en menos de 1,8 s y queda el cursor parpadeando al final', async ({ page }) => {
     await page.goto('/');
-    const chars = page.locator('#hero-title [style*="--delay"]').filter({ hasNot: page.getByTestId('hero-cursor') });
+    // Solo las letras: el cursor también tiene --delay, pero parpadea (a veces está oculto).
+    const chars = page.locator('#hero-title [style*="--delay"]:not([data-testid="hero-cursor"])');
+    await expect(chars).toHaveCount('FedericoGómez'.length);
     const cursor = page.getByTestId('hero-cursor');
     // Lo demás del hero no espera a la animación.
     await expect(page.getByText(/Desarrollo soluciones digitales escalables/)).toBeVisible();
@@ -63,8 +66,12 @@ test.describe('Hero', () => {
     // Último --delay (cursor) < 1,8 s.
     const lastDelay = await cursor.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--delay')));
     expect(lastDelay).toBeLessThan(1800);
-    await page.waitForTimeout(lastDelay + 200);
-    expect(await chars.evaluateAll((els) => els.every((el) => getComputedStyle(el).visibility === 'visible'))).toBe(true);
+    // La duración configurada se verificó arriba; acá se espera el resultado.
+    await expect
+      .poll(() => chars.evaluateAll((els) => els.every((el) => getComputedStyle(el).visibility === 'visible')), {
+        timeout: lastDelay + 4000,
+      })
+      .toBe(true);
     // Cursor después de la "z", con animación infinita de parpadeo.
     const [z, c] = await Promise.all([
       page.locator('#hero-title .text-gradient > span').filter({ hasText: 'z' }).boundingBox(),
@@ -122,7 +129,7 @@ test.describe('Header y navegación', () => {
     const nav = page.getByRole('navigation', { name: 'Secciones', exact: true });
     for (const [label, id] of [
       ['Sobre mí', 'sobre-mi'],
-      ['Proyectos', 'proyectos'],
+      ['GP Tech', 'gp-tech'],
       ['Arquitectura', 'arquitectura'],
       ['Stack', 'stack'],
       ['Experiencia', 'experiencia'],
@@ -192,7 +199,7 @@ test.describe('Header y navegación', () => {
     const menu = page.getByRole('navigation', { name: 'Secciones (menú)' });
     await expect(menu).toBeVisible();
     await expect(page.getByRole('button', { name: 'Cerrar menú' })).toHaveAttribute('aria-expanded', 'true');
-    await expect(menu.getByRole('link')).toHaveText(['Inicio', 'Sobre mí', 'Proyectos', 'Arquitectura', 'Stack', 'Experiencia', 'Contacto', /Hablemos/]);
+    await expect(menu.getByRole('link')).toHaveText(['Inicio', 'Sobre mí', 'GP Tech', 'Arquitectura', 'Stack', 'Experiencia', 'Contacto', /Hablemos/]);
     await expect(menu.getByRole('link').first()).toBeFocused();
 
     await menu.getByRole('link', { name: 'Experiencia' }).click();
@@ -223,70 +230,103 @@ test.describe('Sobre mí', () => {
     const section = page.locator('#sobre-mi');
     await expect(section.getByRole('img', { name: 'Federico Gómez, retrato profesional' })).toBeVisible();
     await expect(section).toContainText('Desarrollador backend con más de 11 años de experiencia en plataformas de turismo y e-commerce.');
-    await expect(section).toContainText('Python en producción desde 2020 y Django/FastAPI desde 2023.');
-    await expect(section.getByRole('listitem')).toHaveText(['11+ añosde experiencia', 'Desde 2020Python en producción', '2 productosen producción']);
+    await expect(section).toContainText('GP Tech, mi empresa de productos con IA, donde diseñé y desarrollé de punta a punta TuPropIA y TuAgencIA');
+    await expect(section).toContainText('Python como lenguaje principal desde 2023 (uso previo en AWS Lambda desde 2020)');
+    await expect(section.getByRole('listitem')).toHaveText([
+      '11+ añosde experiencia',
+      'Desde 2023Python como lenguaje principal',
+      '3 sistemaspropios, desarrollados de punta a punta',
+    ]);
     await section.getByRole('link', { name: /Ver mi experiencia/ }).click();
     await expect(page.locator('#experiencia')).toBeInViewport();
   });
 });
 
-test.describe('Proyectos', () => {
-  test('dos tarjetas (TuPropIA y TuAgencIA) con logo oficial, descripción y funcionalidades', async ({ page }) => {
-    await page.goto('/#proyectos');
+test.describe('GP Tech', () => {
+  test('tres tarjetas: TuPropIA y TuAgencIA con logo oficial, y Vitrina', async ({ page }) => {
+    await page.goto('/#gp-tech');
     await scrollThrough(page);
-    const cards = page.locator('#proyectos article');
-    await expect(cards).toHaveCount(2);
-    await expect(page.locator('#proyectos')).toContainText('TuPropIA y TuAgencIA son productos de GP Tech');
+    const section = page.locator('#gp-tech');
+    await expect(section.getByRole('heading', { level: 2, name: 'GP Tech' })).toBeVisible();
+    await expect(section).toContainText('Mi empresa de productos con IA');
+    const cards = section.locator('article');
+    await expect(cards).toHaveCount(3);
     for (const name of ['TuPropIA', 'TuAgencIA']) {
-      const heading = page.locator('#proyectos').getByRole('heading', { level: 3, name });
+      const heading = section.getByRole('heading', { level: 3, name });
       await expect(heading).toBeVisible();
       const logo = heading.getByRole('img', { name });
       expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth > 0)).toBe(true);
     }
+    await expect(section.getByRole('heading', { level: 3, name: 'Vitrina' })).toBeVisible();
     await expect(cards.nth(0)).toContainText('CRM inmobiliario con IA');
+    await expect(cards.nth(0)).toContainText('Bot conversacional con acciones validadas');
     await expect(cards.nth(0)).toContainText('Integración con Tokko');
     await expect(cards.nth(1)).toContainText('CRM para concesionarias con IA');
-    await expect(cards.nth(1)).toContainText('Integración con Mercado Libre');
-    // GP-Tech ya no es una tarjeta de proyecto.
-    await expect(page.locator('#proyectos').getByRole('heading', { level: 3, name: 'GP-Tech' })).toHaveCount(0);
+    await expect(cards.nth(1)).toContainText('Bot conversacional con IA');
+    await expect(cards.nth(1)).not.toContainText('Mercado Libre');
+    await expect(cards.nth(2)).toContainText('Plantilla modular de tiendas y webs a medida');
+    await expect(cards.nth(2)).toContainText('Desarrollada para proyectos como Cinnadreams y Patitas.');
+    await expect(cards.nth(2)).not.toContainText('Usada en proyectos');
+    // Sin logo propio: nombre como texto, línea "Producto de GP Tech" con el logo chico y etiqueta.
+    const byline = cards.nth(2).getByText('Producto de GP Tech');
+    await expect(byline).toBeVisible();
+    const gpLogo = byline.locator('img');
+    await expect(gpLogo).toHaveAttribute('alt', '');
+    expect(await gpLogo.evaluate((img: HTMLImageElement) => img.naturalWidth > 0)).toBe(true);
+    await expect(cards.nth(2).getByText('Próximo lanzamiento', { exact: true })).toBeVisible();
+    for (const module of ['Catálogo', 'Pedidos y señas', 'Pagos (Mercado Pago, transferencia, efectivo)', 'Envíos', 'Turnos', 'Presupuestos', 'IA']) {
+      await expect(cards.nth(2).getByRole('listitem').filter({ hasText: new RegExp(`^${module.replace(/[()]/g, '\\$&')}$`) })).toHaveCount(1);
+    }
+  });
+
+  test('TuPropIA y TuAgencIA no usan "agentes" ni "tool calling"', async ({ page }) => {
+    await page.goto('/');
+    for (const i of [0, 1]) {
+      const text = (await page.locator('#gp-tech article').nth(i).innerText()).toLowerCase();
+      expect(text).not.toContain('agente');
+      expect(text).not.toContain('tool calling');
+    }
   });
 
   test('las tarjetas no tienen enlaces', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#proyectos article').getByRole('link')).toHaveCount(0);
+    await expect(page.locator('#gp-tech article').getByRole('link')).toHaveCount(0);
   });
 
-  test('grilla: 2 columnas en tablet y desktop, 1 en mobile', async ({ page }) => {
-    await page.goto('/#proyectos');
+  test('grilla: 3 columnas en desktop, 2 en tablet (la tercera a todo el ancho), 1 en mobile', async ({ page }) => {
+    await page.goto('/#gp-tech');
     // Posición de layout (offset*): no la altera el transform de la animación de aparición.
     const boxes = await page
-      .locator('#proyectos article')
+      .locator('#gp-tech article')
       .evaluateAll((els) => els.map((el) => ({ top: (el as HTMLElement).offsetTop, width: (el as HTMLElement).offsetWidth })));
-    const sameRow = Math.abs(boxes[0].top - boxes[1].top) < 1;
-    if (page.viewportSize()!.width >= 700) {
-      expect(sameRow).toBe(true);
-      expect(Math.abs(boxes[0].width - boxes[1].width)).toBeLessThan(1);
+    const width = page.viewportSize()!.width;
+    const tops = new Set(boxes.map((b) => b.top));
+    if (width >= 1100) {
+      expect(tops.size).toBe(1);
+    } else if (width >= 700) {
+      expect(boxes[0].top).toBe(boxes[1].top);
+      expect(boxes[2].top).toBeGreaterThan(boxes[0].top);
+      expect(boxes[2].width).toBeGreaterThan(boxes[0].width * 1.5);
     } else {
-      expect(sameRow).toBe(false);
+      expect(tops.size).toBe(3);
     }
   });
 
   test('los teléfonos con chat son decorativos (ocultos a lectores de pantalla)', async ({ page }) => {
     await page.goto('/');
-    const phones = page.locator('#proyectos [aria-hidden="true"]').filter({ hasText: '¿En qué podemos ayudarte?' });
+    const phones = page.locator('#gp-tech [aria-hidden="true"]').filter({ hasText: '¿En qué podemos ayudarte?' });
     await expect(phones).toHaveCount(2);
   });
 });
 
 test.describe('Arquitectura', () => {
-  test('la sección existe, entre Proyectos y Stack, y muestra los 6 pasos y 3 decisiones', async ({ page }) => {
+  test('la sección existe, después de GP Tech, con los 6 pasos y 3 decisiones', async ({ page }) => {
     await page.goto('/#arquitectura');
     const section = page.locator('#arquitectura');
     await expect(section.getByRole('heading', { level: 2, name: 'Cómo funciona TuPropIA' })).toBeVisible();
-    await expect(section).toContainText('Arquitectura de un agente de IA conversacional en producción');
+    await expect(section).toContainText('Arquitectura del bot conversacional de TuPropIA');
     const order = await page.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => s.id));
-    expect(order.indexOf('arquitectura')).toBe(order.indexOf('proyectos') + 1);
-    expect(order.indexOf('stack')).toBe(order.indexOf('arquitectura') + 1);
+    expect(order).toEqual(['inicio', 'sobre-mi', 'gp-tech', 'arquitectura', 'ia-vitrina', 'calidad', 'stack', 'experiencia', 'contacto']);
 
     const steps = section.getByRole('list', { name: 'Flujo de un mensaje, paso a paso' }).getByRole('listitem');
     await expect(steps).toHaveCount(6);
@@ -294,24 +334,40 @@ test.describe('Arquitectura', () => {
       'WhatsApp Cloud API',
       'Webhook',
       'Cola de procesamiento',
-      'Agente de IA',
+      'Bot de IA',
       'Validación en el servidor',
       'CRM',
     ]);
     await expect(steps.nth(1)).toContainText('Validación HMAC-SHA256 y rate limiting con Redis');
+    await expect(steps.nth(3)).toContainText(
+      'OpenAI API con salida estructurada (JSON Schema estricto), búsqueda híbrida con pgvector y validación de acciones del lado del servidor',
+    );
     await expect(steps.nth(4)).toContainText('Acciones ESCALAR, CALIFICAR y VISITA');
-    await expect(section.getByRole('heading', { level: 4 })).toHaveText([
+    await expect(section.locator('ul').last().getByRole('heading', { level: 4 })).toHaveText([
       'Acciones validadas en el servidor',
       'RAG propio, sin frameworks',
       'SaaS multitenant',
     ]);
+    const text = (await section.innerText()).toLowerCase();
+    for (const banned of ['tool calling', 'en producción', 'agente']) expect(text).not.toContain(banned);
   });
 
-  test('entrada "Arquitectura" en el menú, después de "Proyectos", marcada mientras se ve', async ({ page }) => {
+  test('búsqueda híbrida en 4 pasos', async ({ page }) => {
+    await page.goto('/#arquitectura');
+    const hybrid = page.getByTestId('hybrid-search');
+    await expect(hybrid.getByRole('heading', { level: 3, name: 'Búsqueda híbrida' })).toBeVisible();
+    await expect(hybrid.getByRole('listitem')).toHaveCount(4);
+    await expect(hybrid).toContainText('Un LLM extrae los criterios del pedido.');
+    await expect(hybrid).toContainText('Filtro SQL');
+    await expect(hybrid).toContainText('6 niveles');
+    await expect(hybrid).toContainText('similitud de embeddings con pgvector');
+  });
+
+  test('entrada "Arquitectura" en el menú, después de "GP Tech", marcada mientras se ve', async ({ page }) => {
     test.skip(!hasDesktopNav(page), 'Navegación de escritorio');
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Secciones', exact: true });
-    await expect(nav.getByRole('link')).toHaveText(['Inicio', 'Sobre mí', 'Proyectos', 'Arquitectura', 'Stack', 'Experiencia', 'Contacto']);
+    await expect(nav.getByRole('link')).toHaveText(['Inicio', 'Sobre mí', 'GP Tech', 'Arquitectura', 'Stack', 'Experiencia', 'Contacto']);
     await page.evaluate(() => document.getElementById('arquitectura')!.scrollIntoView({ behavior: 'instant' }));
     await expect(nav.getByRole('link', { name: 'Arquitectura' })).toHaveAttribute('aria-current', 'location');
   });
@@ -319,7 +375,7 @@ test.describe('Arquitectura', () => {
   test('flujo horizontal en desktop y vertical en mobile/tablet', async ({ page }) => {
     await page.goto('/#arquitectura');
     const tops = await page
-      .locator('#arquitectura ol > li')
+      .locator('#arquitectura ol').first().locator('> li')
       .evaluateAll((items) => items.map((li) => Math.round(li.getBoundingClientRect().top)));
     if (isDesktop(page)) expect(new Set(tops).size).toBe(1);
     else expect(tops).toEqual([...tops].sort((a, b) => a - b).filter((v, i, a) => a.indexOf(v) === i));
@@ -340,15 +396,48 @@ test.describe('Stack', () => {
       'Cloud e infraestructura',
       'Otras tecnologías',
     ]);
-    for (const tech of ['Python', 'Django REST Framework', 'FastAPI', 'Symfony', 'TypeScript', 'Tool Calling', 'pgvector', 'Claude Code', 'DynamoDB', 'Redis', 'API Gateway', 'SQS', 'Serverless', 'SOAP', 'Webhooks', 'Git']) {
+    for (const tech of [
+      'Python',
+      'Django REST Framework',
+      'FastAPI',
+      'SQLAlchemy',
+      'Symfony',
+      'TypeScript',
+      'Astro',
+      'pgvector',
+      'Claude Code',
+      'LangChain',
+      'LangGraph',
+      'Structured Outputs',
+      'Human-in-the-loop',
+      'Whisper',
+      'DynamoDB',
+      'Redis',
+      'API Gateway',
+      'SQS',
+      'Serverless',
+      'Cloudflare Workers',
+      'SOAP',
+      'Webhooks',
+      'Git',
+      'GitHub Actions',
+      'Playwright',
+    ]) {
       await expect(groups.getByText(tech, { exact: true }).first()).toBeAttached();
     }
+    // Sacadas del stack.
+    for (const removed of ['Tool Calling', 'ChatGPT']) {
+      await expect(page.locator('#stack').getByText(removed, { exact: true })).toHaveCount(0);
+    }
+    // Sin etiquetas repetidas dentro de los bloques.
+    const names = await groups.locator('li').allTextContents();
+    expect(new Set(names).size).toBe(names.length);
   });
 
   test('orden de prioridad: carrusel y categorías', async ({ page }) => {
     await page.goto('/#stack');
     const carousel = await track(page).locator('li:not([aria-hidden]) span:last-child').allTextContents();
-    expect(carousel.slice(0, 11)).toEqual([
+    expect(carousel.slice(0, 13)).toEqual([
       'Python',
       'Django',
       'Django REST Framework',
@@ -357,27 +446,30 @@ test.describe('Stack', () => {
       'pgvector',
       'OpenAI API',
       'RAG',
+      'LangChain',
+      'LangGraph',
       'AWS',
       'Docker',
       'Redis',
     ]);
     expect(carousel.slice(-4)).toEqual(['PHP', 'Symfony', 'SOAP', 'GraphQL']);
-    // Magento y ChatGPT están en sus bloques, pero no en el carrusel.
-    expect(carousel).toHaveLength(33);
+    // Magento, ERP y facturación están en sus bloques, pero no en el carrusel.
+    expect(carousel).toHaveLength(42);
     expect(carousel).not.toContain('Magento');
-    expect(carousel).not.toContain('ChatGPT');
+    expect(new Set(carousel).size).toBe(carousel.length);
 
     const group = (label: string) =>
       page.locator('#stack section').filter({ has: page.getByRole('heading', { level: 3, name: label }) }).locator('li');
-    await expect(group('Backend')).toHaveText(['Python', 'Django', 'Django REST Framework', 'FastAPI', 'PHP', 'Symfony', 'Magento']);
-    await expect(group('Inteligencia Artificial').last()).toHaveText('ChatGPT');
-    await expect(group('Inteligencia Artificial').nth(-2)).toHaveText('Claude Code');
+    await expect(group('Backend')).toHaveText(['Python', 'Django', 'Django REST Framework', 'FastAPI', 'SQLAlchemy', 'PHP', 'Symfony', 'Magento']);
+    await expect(group('Inteligencia Artificial').first()).toHaveText('pgvector');
     await expect(group('Bases de datos').first()).toHaveText('PostgreSQL');
     await expect(group('Cloud e infraestructura').first()).toHaveText('AWS');
     await expect(group('Otras tecnologías')).toHaveText([
       'REST APIs',
       'Webhooks',
       'Git',
+      'GitHub Actions',
+      'Playwright',
       'ERP (Odoo, Sperta)',
       'Facturación electrónica AFIP/ARCA',
       'SOAP',
@@ -393,8 +485,8 @@ test.describe('Stack', () => {
     await expect(track(page)).toBeVisible();
     await page.mouse.move(0, 0);
     const start = await track(page).evaluate((el) => el.scrollLeft);
-    await page.waitForTimeout(1500);
-    expect(await track(page).evaluate((el) => el.scrollLeft)).toBeGreaterThan(start + 20);
+    // Con margen: con la CPU cargada el navegador espacia los cuadros de animación.
+    await expect.poll(() => track(page).evaluate((el) => el.scrollLeft), { timeout: 6000 }).toBeGreaterThan(start + 20);
     const hidden = await track(page).locator('li[aria-hidden="true"]').count();
     const visible = await track(page).locator('li:not([aria-hidden])').count();
     expect(hidden).toBe(visible);
@@ -408,9 +500,8 @@ test.describe('Stack', () => {
     const half = await track(page).evaluate((el) => el.scrollWidth / 2);
     // Se ubica cerca del final de la primera mitad y se deja correr.
     await track(page).evaluate((el, h) => (el.scrollLeft = h - 10), half);
-    await page.waitForTimeout(3200); // reanuda tras la "interacción" y sigue
-    const pos = await track(page).evaluate((el) => el.scrollLeft);
-    expect(pos).toBeLessThan(half);
+    // Reanuda tras la "interacción" (2,5 s), cruza la mitad y vuelve al principio sin cortes.
+    await expect.poll(() => track(page).evaluate((el) => el.scrollLeft), { timeout: 8000 }).toBeLessThan(half - 20);
   });
 
   test('carrusel: se pausa con el cursor encima', async ({ page }) => {
@@ -436,14 +527,27 @@ test.describe('Stack', () => {
     expect(await track(page).evaluate((el) => el.scrollLeft)).toBeCloseTo(a, 0);
 
     await carousel.getByRole('button', { name: 'Tecnologías siguientes' }).click();
-    await page.waitForTimeout(800);
-    const b = await track(page).evaluate((el) => el.scrollLeft);
-    expect(b).toBeGreaterThan(a + 100);
+    await expect.poll(() => track(page).evaluate((el) => el.scrollLeft), { timeout: 4000 }).toBeGreaterThan(a + 100);
+    // Esperar a que termine el desplazamiento suave: "anteriores" parte de la posición actual.
+    await track(page).evaluate(
+      (el) =>
+        new Promise<void>((resolve) => {
+          let last = el.scrollLeft;
+          let still = 0;
+          const check = () => {
+            still = el.scrollLeft === last ? still + 1 : 0;
+            last = el.scrollLeft;
+            if (still >= 10) resolve();
+            else requestAnimationFrame(check);
+          };
+          requestAnimationFrame(check);
+        }),
+    );
 
     await carousel.getByRole('button', { name: 'Tecnologías anteriores' }).click();
-    await page.waitForTimeout(800);
-    const c = await track(page).evaluate((el) => el.scrollLeft);
-    expect(Math.abs(c - a)).toBeLessThan(5);
+    await expect
+      .poll(() => track(page).evaluate((el, start) => Math.abs(el.scrollLeft - start), a), { timeout: 4000 })
+      .toBeLessThan(5);
   });
 
   test('carrusel: soporte táctil (desplazamiento nativo que respeta al usuario)', async ({ page }) => {
@@ -486,15 +590,23 @@ test.describe('Experiencia', () => {
     const jobs = page.locator('#experiencia ol > li');
     await expect(jobs).toHaveCount(5);
     await expect(jobs.locator('h3')).toHaveText([
-      'Co-Founder · GP-Tech',
+      'Desarrollador de Software e IA · GP Tech · empresa propia de productos con IA',
       'Senior Backend Developer & Technical Lead · E2E Travel Solutions',
       'Magento Developer / Technical Lead · Improntus',
       'Core Developer · Lyracons (adquirida por Valtech en 2022)',
       'Full Stack Developer (Senior) · TIJE Travel',
     ]);
-    await expect(jobs.nth(0)).toContainText('05/2026 – Actualidad');
-    await expect(jobs.nth(0)).toContainText('Producto propio, de requisitos a producción, en paralelo a E2E hasta 11/2026.');
-    await expect(jobs.nth(0)).not.toContainText('Proyectos propios');
+    // Puesto actual: sin duración calculada.
+    await expect(jobs.nth(0).locator('header p')).toHaveText('05/2026 – Actualidad');
+    await expect(jobs.nth(0)).toContainText(
+      'Empresa propia que desarrolla productos con IA para negocios: TuPropIA (inmobiliarias), TuAgencIA (concesionarias, sobre el mismo núcleo multi-vertical) y Vitrina',
+    );
+    const gpBullets = jobs.nth(0).locator('ul').first().getByRole('listitem');
+    await expect(gpBullets).toHaveCount(9);
+    await expect(gpBullets.nth(0)).toContainText('155 operaciones REST y 65 migraciones');
+    await expect(gpBullets.nth(4)).toContainText('Tokko, Google Calendar y Mercado Libre (vertical inmobiliario).');
+    await expect(gpBullets.nth(8)).toContainText('suite de 35 escenarios de evaluación');
+    await expect(jobs.nth(0)).not.toContainText('Co-Founder');
     await expect(jobs.nth(1)).toContainText('11/2023 – 11/2026 · 3 años');
     await expect(jobs.nth(2)).toContainText('08/2022 – 11/2023 · 1 año y 3 meses');
     await expect(jobs.nth(3)).toContainText('08/2020 – 08/2022 · 2 años');
@@ -520,6 +632,7 @@ test.describe('Contacto y footer', () => {
     await expect(contact).toContainText(
       'Buenos Aires, Argentina · Remoto o híbrido · Idiomas: Español (nativo), Inglés (técnico: lectura y escritura)',
     );
+    await expect(contact).toContainText('Disponibilidad inmediata · Busco relación de dependencia');
     await expect(contact.getByRole('link', { name: /^LinkedIn/ })).toHaveAttribute('href', LINKEDIN);
     // El botón de email muestra la dirección; no se repite en otro lado de la sección.
     const email = contact.getByRole('link', { name: 'fngomezsosa@gmail.com' });
@@ -538,20 +651,20 @@ test.describe('Contacto y footer', () => {
       }
     }
     await expect(contact.getByRole('link', { name: /Conocé más/ })).toHaveAttribute('href', GPTECH);
-    await expect(contact).toContainText('De desarrollador a creador de productos tecnológicos. Co-fundador de GP-Tech.');
-    await expect(contact).not.toContainText('una empresa enfocada en desarrollar productos tecnológicos con IA');
+    await expect(contact).toContainText('De desarrollador a creador de productos tecnológicos con GP Tech, mi empresa de productos con IA.');
+    await expect(contact.getByRole('heading', { level: 3, name: 'GP Tech' })).toBeVisible();
     await expect(page.locator('form, input, textarea')).toHaveCount(0);
   });
 
-  test('footer: identidad, navegación, redes, copyright y GP-Tech', async ({ page }) => {
+  test('footer: identidad, navegación, redes, copyright y GP Tech', async ({ page }) => {
     await page.goto('/');
     const footer = page.locator('footer');
     await expect(footer).toContainText('Desarrollador Backend Python | IA y agentes');
     await expect(footer.getByRole('link', { name: /^LinkedIn/ })).toHaveAttribute('href', LINKEDIN);
-    // GitHub está oculto hasta que haya repos públicos.
-    await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
+    // GitHub no se muestra (repos privados).
+    await expect(page.locator('a[href*="github"], [data-placeholder]')).toHaveCount(0);
     await expect(footer.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:fngomezsosa@gmail.com');
-    await expect(footer.getByRole('link', { name: /Co-founder de GP-Tech/ })).toHaveAttribute('href', GPTECH);
+    await expect(footer.getByRole('link', { name: /GP Tech, mi empresa de productos con IA/ })).toHaveAttribute('href', GPTECH);
     await expect(footer).toContainText(`© ${new Date().getFullYear()}`);
   });
 

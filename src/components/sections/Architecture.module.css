@@ -206,3 +206,36 @@
     transform: translateY(-50%);
   }
 }
+
+/* Búsqueda híbrida: 4 pasos con el mismo estilo de tarjeta que las decisiones. */
+.hybrid {
+  margin-top: 1rem;
+}
+
+.hybridIntro {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+
+.hybridSteps {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.hybridNumber {
+  color: var(--accent);
+}
+
+@media (min-width: 640px) {
+  .hybridSteps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hybridSteps {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+

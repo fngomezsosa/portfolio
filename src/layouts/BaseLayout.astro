@@ -7,8 +7,16 @@ import '../styles/global.css';
 import { Font } from 'astro:assets';
 import { site } from '../config/site';
 import { IS_STAGING } from '../../site.config.mjs';
+import { getDict, langPaths, languages, LANG_STORAGE_KEY, type Lang } from '../i18n/translations';
 
 interface Props {
+  /** Idioma de la página: define lang, título, descripción y textos por defecto. */
+  lang?: Lang;
+  /**
+   * Página con versión en cada idioma (la home): agrega hreflang y el script que
+   * aplica la preferencia de idioma (y el idioma del navegador en la primera visita).
+   */
+  multilingual?: boolean;
   title?: string;
   description?: string;
   /** Datos estructurados schema.org. */
@@ -18,7 +26,10 @@ interface Props {
   preloadImage?: { srcSet: string; sizes: string };
 }
 
-const { title = site.seoTitle, description = site.seoDescription, jsonLd, preloadImage } = Astro.props;
+const { lang = 'es', multilingual = false, jsonLd, preloadImage } = Astro.props;
+const dict = getDict(lang);
+const title = Astro.props.title ?? dict.meta.title;
+const description = Astro.props.description ?? dict.meta.description;
 // En staging nada se indexa, aunque la página no lo pida.
 const noindex = Astro.props.noindex || IS_STAGING;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -26,13 +37,18 @@ const ogImage = new URL('/og.png', Astro.site);
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {
+      multilingual &&
+        languages.map((l) => <link rel="alternate" hreflang={l} href={new URL(langPaths[l], Astro.site)} />)
+    }
+    {multilingual && <link rel="alternate" hreflang="x-default" href={new URL(langPaths.es, Astro.site)} />}
 
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -44,20 +60,51 @@ const ogImage = new URL('/og.png', Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content="es_AR" />
+    <meta property="og:locale" content={dict.meta.ogLocale} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.name} · ${site.role}`} />
+    <meta property="og:image:alt" content={`${site.name} · ${dict.hero.role}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <Font cssVariable="--font-jakarta" preload={[{ weight: 400 }, { weight: 800 }]} />
     {preloadImage && <link rel="preload" as="image" imagesrcset={preloadImage.srcSet} imagesizes={preloadImage.sizes} fetchpriority="high" />}
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {
+      /*
+       * Idioma (inline: corre antes del primer pintado, sin parpadeo). Solo en la home
+       * en español (/):
+       *  - con preferencia guardada, la respeta;
+       *  - en la primera visita (sin preferencia), usa el idioma del navegador y lo guarda.
+       * Nunca saca a nadie de /en/ (un link explícito manda) ni redirige a buscadores.
+       */
+      multilingual && lang === 'es' && (
+        <script
+          is:inline
+          define:vars={{ key: LANG_STORAGE_KEY, enPath: langPaths.en }}
+        >
+          (function () {
+            if (/bot|crawler|spider|lighthouse/i.test(navigator.userAgent)) return;
+            var pref = null;
+            try {
+              pref = localStorage.getItem(key);
+            } catch (e) {}
+            if (pref !== 'es' && pref !== 'en') {
+              var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+              pref = nav.indexOf('en') === 0 ? 'en' : 'es';
+              try {
+                localStorage.setItem(key, pref);
+              } catch (e) {}
+            }
+            if (pref === 'en') location.replace(enPath + location.hash);
+          })();
+        </script>
+      )
+    }
   </head>
   <body>
-    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <a class="skip-link" href="#contenido">{dict.ui.skip}</a>
     <slot />
   </body>
 </html>

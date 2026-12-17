@@ -1,7 +1,8 @@
 /**
- * Stack tecnológico agrupado por área.
- * Íconos: oficiales de Simple Icons (CC0) cuando existen. AWS, OpenAI y los conceptos
- * sin marca (LLMs, RAG, Tool Calling…) usan íconos genéricos de Lucide.
+ * Stack tecnológico agrupado por área. Los nombres de categoría (y los pocos nombres de
+ * tecnología que cambian por idioma) están en src/i18n/translations.ts (stack).
+ * Íconos: oficiales de Simple Icons (CC0) cuando existen. AWS, OpenAI, Playwright, Whisper
+ * y los conceptos sin marca (LLMs, RAG…) usan íconos genéricos de Lucide.
  * Los imports son con nombre: el carrusel solo empaqueta los íconos que se usan.
  */
 import {
@@ -22,6 +23,12 @@ import {
   siServerless,
   siGraphql,
   siGit,
+  siLangchain,
+  siLanggraph,
+  siSqlalchemy,
+  siAstro,
+  siCloudflareworkers,
+  siGithubactions,
   type SimpleIcon,
 } from 'simple-icons';
 import {
@@ -36,12 +43,14 @@ import {
   Search,
   Sparkles,
   Webhook,
-  Wrench,
   Zap,
   Bot,
   Boxes,
-  MessagesSquare,
   ReceiptText,
+  FileJson,
+  UserCheck,
+  AudioLines,
+  FlaskConical,
   ShoppingCart,
   type LucideIcon,
 } from 'lucide-react';
@@ -55,9 +64,10 @@ export interface Tech {
   carousel?: boolean;
 }
 
+export type CategoryId = 'backend' | 'frontend' | 'ia' | 'datos' | 'cloud' | 'otras';
+
 export interface TechCategory {
-  id: string;
-  label: string;
+  id: CategoryId;
   items: Tech[];
 }
 
@@ -77,6 +87,8 @@ const PRIORITY = [
   'pgvector',
   'OpenAI API',
   'RAG',
+  'LangChain',
+  'LangGraph',
   'AWS',
   'Docker',
   'Redis',
@@ -102,12 +114,12 @@ function byPriority<T extends { name: string }>(items: T[]): T[] {
 const categories: TechCategory[] = [
   {
     id: 'backend',
-    label: 'Backend',
     items: [
       { name: 'Python', icon: brand(siPython) },
       { name: 'Django', icon: brand(siDjango) },
       { name: 'Django REST Framework', icon: brand(siDjango) },
       { name: 'FastAPI', icon: brand(siFastapi) },
+      { name: 'SQLAlchemy', icon: brand(siSqlalchemy) },
       { name: 'PHP', icon: brand(siPhp) },
       { name: 'Symfony', icon: brand(siSymfony) },
       // Sin ícono en Simple Icons: genérico de Lucide (e-commerce).
@@ -116,32 +128,33 @@ const categories: TechCategory[] = [
   },
   {
     id: 'frontend',
-    label: 'Frontend',
     items: [
       { name: 'React', icon: brand(siReact) },
       { name: 'JavaScript', icon: brand(siJavascript) },
       { name: 'TypeScript', icon: brand(siTypescript) },
+      { name: 'Astro', icon: brand(siAstro) },
     ],
   },
   {
     id: 'ia',
-    label: 'Inteligencia Artificial',
     items: [
       { name: 'OpenAI API', icon: generic(Sparkles) },
       { name: 'LLMs', icon: generic(Brain) },
       { name: 'AI Agents', icon: generic(Bot) },
-      { name: 'Tool Calling', icon: generic(Wrench) },
       { name: 'RAG', icon: generic(Search) },
       { name: 'Embeddings', icon: generic(Layers) },
       { name: 'pgvector', icon: brand(siPostgresql) },
       { name: 'Claude Code', icon: brand(siClaude) },
-      // Sin ícono en Simple Icons: genérico de Lucide (chat).
-      { name: 'ChatGPT', icon: generic(MessagesSquare), carousel: false },
+      { name: 'LangChain', icon: brand(siLangchain) },
+      { name: 'LangGraph', icon: brand(siLanggraph) },
+      { name: 'Structured Outputs', icon: generic(FileJson) },
+      { name: 'Human-in-the-loop', icon: generic(UserCheck) },
+      // Sin ícono en Simple Icons: genérico de Lucide.
+      { name: 'Whisper', icon: generic(AudioLines) },
     ],
   },
   {
     id: 'datos',
-    label: 'Bases de datos',
     items: [
       { name: 'PostgreSQL', icon: brand(siPostgresql) },
       { name: 'MySQL', icon: brand(siMysql) },
@@ -152,7 +165,6 @@ const categories: TechCategory[] = [
   },
   {
     id: 'cloud',
-    label: 'Cloud e infraestructura',
     items: [
       { name: 'AWS', icon: generic(Cloud) },
       { name: 'Lambda', icon: generic(Zap) },
@@ -160,17 +172,20 @@ const categories: TechCategory[] = [
       { name: 'SQS', icon: generic(ListOrdered) },
       { name: 'Docker', icon: brand(siDocker) },
       { name: 'Serverless', icon: brand(siServerless) },
+      { name: 'Cloudflare Workers', icon: brand(siCloudflareworkers) },
     ],
   },
   {
     id: 'otras',
-    label: 'Otras tecnologías',
     items: [
       { name: 'REST APIs', icon: generic(Braces) },
       { name: 'GraphQL', icon: brand(siGraphql) },
       { name: 'SOAP', icon: generic(FileCode) },
       { name: 'Webhooks', icon: generic(Webhook) },
       { name: 'Git', icon: brand(siGit) },
+      { name: 'GitHub Actions', icon: brand(siGithubactions) },
+      // Sin ícono en Simple Icons: genérico de Lucide.
+      { name: 'Playwright', icon: generic(FlaskConical) },
       // Sin ícono de marca: genéricos de Lucide.
       { name: 'ERP (Odoo, Sperta)', icon: generic(Boxes), carousel: false },
       { name: 'Facturación electrónica AFIP/ARCA', icon: generic(ReceiptText), carousel: false },
@@ -182,6 +197,6 @@ const categories: TechCategory[] = [
 export const stack: TechCategory[] = categories.map((c) => ({ ...c, items: byPriority(c.items) }));
 
 /** Tecnologías del carrusel, ordenadas por prioridad. Excluye las marcadas con carousel: false. */
-export const allTech: (Tech & { category: string })[] = byPriority(
-  categories.flatMap((c) => c.items.filter((t) => t.carousel !== false).map((t) => ({ ...t, category: c.label }))),
+export const allTech: (Tech & { category: CategoryId })[] = byPriority(
+  categories.flatMap((c) => c.items.filter((t) => t.carousel !== false).map((t) => ({ ...t, category: c.id }))),
 );

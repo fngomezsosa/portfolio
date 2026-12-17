@@ -3,15 +3,39 @@
  * - Scroll spy: marca la sección visible en la navegación.
  * - Menú hamburguesa por debajo de 1200px: Esc cierra y devuelve el foco al botón;
  *   elegir una sección cierra el menú.
- * Sin JS (antes de hidratar), los enlaces de escritorio funcionan igual: son anclas.
+ * - Selector de idioma ES | EN: links a / y /en/; al elegir, se guarda la preferencia.
+ * Sin JS (antes de hidratar), los enlaces funcionan igual: son anclas y links.
+ * Los textos llegan por props (no se importa el diccionario: no viaja al navegador).
  */
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { navigation, sectionAliases, type SectionId } from '../../config/navigation';
+import type { Lang } from '../../i18n/translations';
 import { Logo } from '../ui/Logo';
 import styles from './Header.module.css';
 
-export default function Header() {
+export interface HeaderLabels {
+  nav: Record<SectionId, string>;
+  navAria: string;
+  navMenuAria: string;
+  openMenu: string;
+  closeMenu: string;
+  talk: string;
+  goHome: string;
+  langAria: string;
+  langNames: Record<Lang, string>;
+}
+
+interface HeaderProps {
+  lang: Lang;
+  labels: HeaderLabels;
+  /** Home de cada idioma, p. ej. { es: '/', en: '/en/' }. */
+  langPaths: Record<Lang, string>;
+  /** Clave de localStorage con la preferencia de idioma. */
+  storageKey: string;
+}
+
+export default function Header({ lang, labels, langPaths, storageKey }: HeaderProps) {
   const [active, setActive] = useState<SectionId>('inicio');
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -72,22 +96,57 @@ export default function Header() {
           aria-current={active === item.id ? 'location' : undefined}
           onClick={variant === 'mobile' ? () => setOpen(false) : undefined}
         >
-          {item.label}
+          {labels.nav[item.id]}
         </a>
       </li>
     ));
 
+  /** Guarda la preferencia y conserva la sección actual (#ancla) al cambiar de idioma. */
+  const chooseLang = (target: Lang) => (event: React.MouseEvent<HTMLAnchorElement>) => {
+    try {
+      localStorage.setItem(storageKey, target);
+    } catch {
+      // Sin storage: el cambio vale para esta navegación.
+    }
+    event.currentTarget.href = langPaths[target] + window.location.hash;
+  };
+
+  const langLinks = (Object.keys(langPaths) as Lang[]).map((l, i) => (
+    <span key={l} className={styles.langItem}>
+      {i > 0 && (
+        <span className={styles.langSep} aria-hidden="true">
+          |
+        </span>
+      )}
+      <a
+        href={langPaths[l]}
+        hrefLang={l}
+        lang={l}
+        className={`${styles.langLink} ${l === lang ? styles.langActive : ''}`}
+        aria-current={l === lang ? 'true' : undefined}
+        onClick={chooseLang(l)}
+      >
+        {l.toUpperCase()}
+        <span className="visually-hidden"> {labels.langNames[l]}</span>
+      </a>
+    </span>
+  ));
+
   return (
     <header className={`${styles.header} ${scrolled || open ? styles.solid : ''}`}>
       <div className={`container ${styles.inner}`}>
-        <Logo />
+        <Logo homeLabel={labels.goHome} />
 
-        <nav aria-label="Secciones" className={styles.desktopNav}>
+        <nav aria-label={labels.navAria} className={styles.desktopNav}>
           <ul>{navLinks('desktop')}</ul>
         </nav>
 
+        <nav aria-label={labels.langAria} className={styles.lang}>
+          {langLinks}
+        </nav>
+
         <a href="#contacto" className={styles.cta}>
-          Hablemos <ArrowRight size={16} aria-hidden="true" />
+          {labels.talk} <ArrowRight size={16} aria-hidden="true" />
         </a>
 
         <button
@@ -99,15 +158,15 @@ export default function Header() {
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
-          <span className="visually-hidden">{open ? 'Cerrar menú' : 'Abrir menú'}</span>
+          <span className="visually-hidden">{open ? labels.closeMenu : labels.openMenu}</span>
         </button>
       </div>
 
       <div id="menu-mobile" ref={panelRef} className={styles.panel} hidden={!open}>
-        <nav aria-label="Secciones (menú)" className="container">
+        <nav aria-label={labels.navMenuAria} className="container">
           <ul>{navLinks('mobile')}</ul>
           <a href="#contacto" className={styles.panelCta} onClick={() => setOpen(false)}>
-            Hablemos <ArrowRight size={16} aria-hidden="true" />
+            {labels.talk} <ArrowRight size={16} aria-hidden="true" />
           </a>
         </nav>
       </div>

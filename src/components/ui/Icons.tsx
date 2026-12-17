@@ -1,9 +1,9 @@
 /**
- * Íconos de marca para contacto y footer. GitHub y WhatsApp son los oficiales de
+ * Íconos de marca para contacto y footer. WhatsApp es el oficial de
  * Simple Icons; LinkedIn no está en la librería (la marca pidió retirarlo), así que
  * se usa un glifo propio simple.
  */
-import { siGithub, siWhatsapp, type SimpleIcon } from 'simple-icons';
+import { siWhatsapp, type SimpleIcon } from 'simple-icons';
 
 interface IconProps {
   size?: number;
@@ -16,10 +16,6 @@ export function BrandIcon({ icon, size = 20, className, color = 'currentColor' }
       <path d={icon.path} fill={color} />
     </svg>
   );
-}
-
-export function GithubIcon(props: IconProps) {
-  return <BrandIcon icon={siGithub} {...props} />;
 }
 
 export function WhatsAppIcon(props: IconProps) {
