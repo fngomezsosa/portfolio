@@ -33,7 +33,7 @@ test.describe('Idioma: español en / e inglés en /en/', () => {
     await expect(page.locator('#contacto')).toContainText('English: technical reading and writing');
     await expect(page.locator('#inicio')).toContainText('Available immediately · Open to full-time employment');
     await expect(page.locator('#contacto')).toContainText('Available immediately · Open to full-time employment');
-    await expect(page.locator('#gp-tech article').nth(2)).toContainText('Built for projects such as Cinnadreams and Patitas');
+    await expect(page.locator('#gp-tech article').nth(2)).toContainText('Designed for shops such as a bakery and a pet store');
     await expect(page.locator('#gp-tech article').nth(2)).toContainText('A GP Tech product');
     await expect(page.locator('#gp-tech article').nth(2)).toContainText('Launching soon');
     const cv = page.locator('#inicio').getByRole('link', { name: 'Download CV' });
@@ -50,6 +50,31 @@ test.describe('Idioma: español en / e inglés en /en/', () => {
     expect(previous.status()).toBe(200);
     expect(previous.headers()['content-type']).toContain('application/pdf');
     expect((await previous.body()).equals(await current.body())).toBe(true);
+  });
+
+  test('Vitrina: cifras, evaluaciones y alcance de CI en los dos idiomas', async ({ page }) => {
+    const expected = {
+      '/': {
+        job: ['14 módulos', '224 operaciones de API', 'más de 500 tests en el backend', 'Desarrollamos con mi socio'],
+        evals: ['30 de 35 al inicio y 103 de 105 en tres corridas', 'US$ 0,007', 'Son pruebas propias'],
+        ci: 'Integración continua en el backend de TuPropIA.',
+      },
+      '/en/': {
+        job: ['14 modules', '224 API operations', 'more than 500 backend tests', 'Built with my partner'],
+        evals: ['30 of 35 at first and 103 of 105 across three runs', 'US$ 0.007', 'These are my own tests'],
+        ci: 'Continuous integration for the TuPropIA backend.',
+      },
+    };
+    for (const [path, t] of Object.entries(expected)) {
+      await page.goto(path);
+      for (const text of t.job) await expect(page.locator('#experiencia ol > li').first()).toContainText(text);
+      for (const text of t.evals) await expect(page.locator('#ia-vitrina')).toContainText(text);
+      await expect(page.locator('#calidad')).toContainText(t.ci);
+      const all = (await visibleText(page)).toLowerCase();
+      for (const old of ['patitas', 'cinnadreams', '206 ', '459', 'desde 2020', 'since 2020', 'from 2020', 'usado por', 'used by', 'clientes']) {
+        expect(all, `${path}: "${old}"`).not.toContain(old);
+      }
+    }
   });
 
   test('ningún texto en inglés declara fluidez', async ({ page }) => {

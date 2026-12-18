@@ -4,6 +4,9 @@
  *
  * Reglas de contenido (ver README): sin "co-fundador", sin "en producción", y para
  * TuPropIA/TuAgencIA sin "agentes" ni "tool calling"; sin Mercado Libre en TuAgencIA.
+ * Los productos de GP Tech están en etapa comercial: no hablar de clientes ni de uso real.
+ * TuPropIA y TuAgencIA son trabajo en conjunto ("con mi socio" / "with my partner").
+ * CI (GitHub Actions): solo el backend de TuPropIA.
  * En inglés nunca se declara fluidez: "English: technical reading and writing".
  */
 
@@ -63,20 +66,20 @@ const es = {
     title: 'Sobre mí',
     photoAlt: 'Federico Gómez, retrato profesional',
     paragraphs: [
-      'Desarrollador backend con más de 11 años de experiencia en plataformas de turismo y e-commerce. Hoy construyo productos con IA en GP Tech, mi empresa de productos con IA, donde diseñé y desarrollé de punta a punta TuPropIA y TuAgencIA, plataformas SaaS multitenant con un bot que atiende consultas por WhatsApp, califica leads y agenda visitas.',
-      'Antes fui referente técnico en turismo y e-commerce: APIs REST, integraciones con proveedores internacionales, ERP y facturación electrónica (Odoo, AFIP/ARCA) y microservicios serverless en AWS. Python como lenguaje principal desde 2023 (uso previo en AWS Lambda desde 2020) y Django/FastAPI desde 2023. Trabajo a diario con desarrollo asistido por IA (Claude Code), con plan propio y revisión de todo el código.',
+      'Desarrollador backend con más de 11 años de experiencia en plataformas de turismo y e-commerce. Hoy construyo productos con IA en GP Tech, mi empresa de productos con IA, donde desarrollamos con mi socio TuPropIA y TuAgencIA, plataformas SaaS multitenant con un bot que atiende consultas por WhatsApp, califica leads y agenda visitas.',
+      'Antes fui referente técnico en turismo y e-commerce: APIs REST, integraciones con proveedores internacionales, ERP y facturación electrónica (Odoo, AFIP/ARCA) y microservicios serverless en AWS. Python como lenguaje principal desde 2023 (uso previo en AWS Lambda en TIJE Travel) y Django/FastAPI desde 2023. Trabajo a diario con desarrollo asistido por IA (Claude Code), con plan propio y revisión de todo el código.',
     ],
     stats: [
       { value: '11+ años', label: 'de experiencia' },
       { value: 'Desde 2023', label: 'Python como lenguaje principal' },
-      { value: '3 sistemas', label: 'propios, desarrollados de punta a punta' },
+      { value: '3 sistemas', label: 'de GP Tech, mi empresa' },
     ],
     seeExperience: 'Ver mi experiencia',
   },
   gptech: {
     title: 'GP Tech',
     subtitle: 'Mi empresa de productos con IA',
-    note: 'Tres sistemas propios, desarrollados de punta a punta.',
+    note: 'Tres sistemas: TuPropIA y TuAgencIA, que desarrollamos con mi socio, y Vitrina.',
     projects: {
       tupropia: {
         tagline: 'CRM inmobiliario con IA',
@@ -115,7 +118,7 @@ const es = {
       vitrina: {
         tagline: 'Plantilla modular de tiendas y webs a medida',
         description:
-          'Cada cliente activa los módulos que necesita, sin redeploy. Desarrollada para proyectos como Cinnadreams y Patitas.',
+          'Cada comercio activa los módulos que necesita, sin redeploy. Pensada para comercios como una pastelería y una petshop.',
         /** Vitrina no tiene logo propio: línea con el logo de GP Tech y etiqueta de estado. */
         byline: 'Producto de GP Tech',
         badge: 'Próximo lanzamiento',
@@ -189,6 +192,7 @@ const es = {
       {
         title: 'Asistente con LangGraph',
         text: '9 herramientas para turnos y consultas del comercio, confirmación humana de reservas con interrupt y checkpointer propio validado con la suite de conformidad de LangGraph.',
+        note: '35 escenarios de evaluación corridos con OpenAI: 30 de 35 al inicio y 103 de 105 en tres corridas tras corregir las herramientas, a unos US$ 0,007 por corrida completa. Son pruebas propias: no implican cobertura total.',
       },
     ],
   },
@@ -198,9 +202,9 @@ const es = {
     items: [
       {
         title: '1.200+ tests de backend',
-        text: 'Suite de pytest en TuPropIA y TuAgencIA, generada con asistencia de Claude Code. Vitrina suma 459 tests propios.',
+        text: 'Suite de pytest en TuPropIA y TuAgencIA, generada con asistencia de Claude Code. Vitrina suma más de 500 tests en el backend.',
       },
-      { title: 'CI con GitHub Actions', text: 'Integración continua: los tests corren en GitHub Actions.' },
+      { title: 'CI con GitHub Actions', text: 'Integración continua en el backend de TuPropIA.' },
       { title: 'E2E con Playwright', text: 'Tests de punta a punta con Playwright sobre los flujos completos.' },
     ],
   },
@@ -229,7 +233,7 @@ const es = {
     summary: {
       value: '11+ años',
       label: 'de experiencia',
-      text: 'Backend, integraciones y liderazgo técnico; hoy, productos propios con IA.',
+      text: 'Backend, integraciones y liderazgo técnico; hoy, productos con IA en GP Tech.',
     },
     present: 'Actualidad',
     techAria: 'Tecnologías',
@@ -241,13 +245,13 @@ const es = {
         summary:
           'Empresa propia que desarrolla productos con IA para negocios: TuPropIA (inmobiliarias), TuAgencIA (concesionarias, sobre el mismo núcleo multi-vertical) y Vitrina, una plantilla modular de tiendas y webs a medida.',
         highlights: [
-          'TuPropIA / TuAgencIA. Diseñé y desarrollé un CRM SaaS multitenant (Django 5 + DRF, PostgreSQL 16 + pgvector, Redis/RQ, Docker; panel en React + TypeScript) con roles, planes, cuotas y créditos: 155 operaciones REST y 65 migraciones. Producto propio, de los requisitos a la etapa comercial.',
+          'TuPropIA / TuAgencIA. Desarrollamos con mi socio un CRM SaaS multitenant (Django 5 + DRF, PostgreSQL 16 + pgvector, Redis/RQ, Docker; panel en React + TypeScript) con roles, planes, cuotas y créditos: 155 operaciones REST y 65 migraciones. Producto propio, de los requisitos a la etapa comercial.',
           'Bot conversacional por WhatsApp e Instagram con OpenAI: una llamada con salida estructurada (JSON Schema estricto); el servidor valida las acciones (calificar lead, agendar visita con control de conflictos de horario, escalar a un humano) antes de ejecutarlas.',
           'Búsqueda híbrida sin frameworks: extracción de criterios con LLM, filtro SQL, relajación progresiva en 6 niveles y orden por similitud de embeddings (pgvector).',
           'Transcripción de audios (Whisper), análisis automático de conversaciones (interés y viabilidad) y recontacto con plantillas de WhatsApp, en workers asíncronos RQ.',
           'Integraciones: WhatsApp Cloud API (webhooks con HMAC-SHA256, rate limiting con Redis), Tokko, Google Calendar y Mercado Libre (vertical inmobiliario).',
-          'Más de 1.200 tests de backend (generados con asistencia de agentes de IA, Claude Code), CI en GitHub Actions y tests e2e con Playwright.',
-          'Vitrina (plantilla de tiendas y webs a medida). Backend modular en FastAPI y SQLAlchemy async: 13 módulos que se activan por cliente sin redeploy, 206 operaciones en 4 capas y 459 tests. Tienda SSR con Astro en Cloudflare Workers y panel en React 19 + TypeScript con cliente tipado generado del OpenAPI.',
+          'Más de 1.200 tests de backend (generados con asistencia de agentes de IA, Claude Code), CI en GitHub Actions para el backend de TuPropIA y tests e2e con Playwright.',
+          'Vitrina (plantilla de tiendas y webs a medida). Backend modular en FastAPI y SQLAlchemy async: 14 módulos que se activan por comercio sin redeploy, 224 operaciones de API en 4 capas y más de 500 tests en el backend. Tienda SSR con Astro en Cloudflare Workers y panel en React 19 + TypeScript con cliente tipado generado del OpenAPI.',
           'IA multi-proveedor (Claude u OpenAI) con LangChain y salida estructurada: lectura de comprobantes de pago donde la IA extrae y el código decide (humano en el circuito), textos de productos como borrador, y registro del costo por llamada con cupo mensual.',
           'Asistente de tienda con LangGraph: tool calling con 9 herramientas (turnos y consultas del comercio), confirmación humana de reservas con interrupt, checkpointer propio validado con la suite de conformidad de LangGraph, defensa ante prompt injection y suite de 35 escenarios de evaluación.',
         ],
@@ -359,20 +363,20 @@ const en: Dict = {
     title: 'About me',
     photoAlt: 'Federico Gómez, professional portrait',
     paragraphs: [
-      'Backend developer with more than 11 years of experience in travel and e-commerce platforms. Today I build AI products at GP Tech, my own AI product company, where I designed and built TuPropIA and TuAgencIA end to end: multitenant SaaS platforms with a bot that answers inquiries on WhatsApp, qualifies leads and books visits.',
-      'Before that I was a technical lead in travel and e-commerce: REST APIs, integrations with international providers, ERP and electronic invoicing (Odoo, AFIP/ARCA) and serverless microservices on AWS. Python has been my main language since 2023 (I used it earlier on AWS Lambda, from 2020), and I have worked with Django and FastAPI since 2023. I use AI-assisted development (Claude Code) every day: I write the plan and review all the code.',
+      'Backend developer with more than 11 years of experience in travel and e-commerce platforms. Today I build AI products at GP Tech, my own AI product company, where I built TuPropIA and TuAgencIA with my partner: multitenant SaaS platforms with a bot that answers inquiries on WhatsApp, qualifies leads and books visits.',
+      'Before that I was a technical lead in travel and e-commerce: REST APIs, integrations with international providers, ERP and electronic invoicing (Odoo, AFIP/ARCA) and serverless microservices on AWS. Python has been my main language since 2023 (I used it earlier on AWS Lambda at TIJE Travel), and I have worked with Django and FastAPI since 2023. I use AI-assisted development (Claude Code) every day: I write the plan and review all the code.',
     ],
     stats: [
       { value: '11+ years', label: 'of experience' },
       { value: 'Since 2023', label: 'Python as my main language' },
-      { value: '3 systems', label: 'my own, built end to end' },
+      { value: '3 systems', label: 'at GP Tech, my company' },
     ],
     seeExperience: 'See my experience',
   },
   gptech: {
     title: 'GP Tech',
     subtitle: 'My own AI product company',
-    note: 'Three in-house systems, built end to end.',
+    note: 'Three systems: TuPropIA and TuAgencIA, built with my partner, and Vitrina.',
     projects: {
       tupropia: {
         tagline: 'AI-powered real estate CRM',
@@ -410,7 +414,7 @@ const en: Dict = {
       vitrina: {
         tagline: 'Modular template for online stores and custom websites',
         description:
-          'Each client turns on only the modules they need, with no redeploy. Built for projects such as Cinnadreams and Patitas.',
+          'Each shop turns on only the modules it needs, with no redeploy. Designed for shops such as a bakery and a pet store.',
         byline: 'A GP Tech product',
         badge: 'Launching soon',
         featuresTitle: 'Modules',
@@ -483,6 +487,7 @@ const en: Dict = {
       {
         title: 'Assistant with LangGraph',
         text: '9 tools for appointments and store queries, human confirmation of bookings with interrupt, and a custom checkpointer validated against the LangGraph conformance suite.',
+        note: '35 evaluation scenarios run with OpenAI: 30 of 35 at first and 103 of 105 across three runs after fixing the tools, at about US$ 0.007 per full run. These are my own tests: they do not imply full coverage.',
       },
     ],
   },
@@ -492,9 +497,9 @@ const en: Dict = {
     items: [
       {
         title: '1,200+ backend tests',
-        text: 'A pytest suite in TuPropIA and TuAgencIA, generated with the help of Claude Code. Vitrina adds 459 tests of its own.',
+        text: 'A pytest suite in TuPropIA and TuAgencIA, generated with the help of Claude Code. Vitrina adds more than 500 backend tests.',
       },
-      { title: 'CI with GitHub Actions', text: 'Continuous integration: the tests run on GitHub Actions.' },
+      { title: 'CI with GitHub Actions', text: 'Continuous integration for the TuPropIA backend.' },
       { title: 'E2E with Playwright', text: 'End-to-end tests with Playwright covering the complete flows.' },
     ],
   },
@@ -524,7 +529,7 @@ const en: Dict = {
     summary: {
       value: '11+ years',
       label: 'of experience',
-      text: 'Backend, integrations and technical leadership; today, my own AI products.',
+      text: 'Backend, integrations and technical leadership; today, AI products at GP Tech.',
     },
     present: 'Present',
     techAria: 'Technologies',
@@ -536,13 +541,13 @@ const en: Dict = {
         summary:
           'My own company that builds AI products for businesses: TuPropIA (real estate agencies), TuAgencIA (car dealerships, on the same multi-vertical core) and Vitrina, a modular template for online stores and custom websites.',
         highlights: [
-          'TuPropIA / TuAgencIA. I designed and built a multitenant SaaS CRM (Django 5 + DRF, PostgreSQL 16 + pgvector, Redis/RQ, Docker; dashboard in React + TypeScript) with roles, plans, quotas and credits: 155 REST operations and 65 migrations. My own product, from requirements to the commercial stage.',
+          'TuPropIA / TuAgencIA. Built with my partner: a multitenant SaaS CRM (Django 5 + DRF, PostgreSQL 16 + pgvector, Redis/RQ, Docker; dashboard in React + TypeScript) with roles, plans, quotas and credits: 155 REST operations and 65 migrations. Our own product, from requirements to the commercial stage.',
           'Conversational bot on WhatsApp and Instagram with OpenAI: one call with structured output (strict JSON Schema); the server validates the actions (qualify a lead, book a visit with schedule-conflict checks, escalate to a human) before running them.',
           'Hybrid search without frameworks: criteria extraction with an LLM, SQL filtering, progressive relaxation across 6 levels and ranking by embedding similarity (pgvector).',
           'Audio transcription (Whisper), automatic conversation analysis (interest and viability) and follow-up with WhatsApp templates, in asynchronous RQ workers.',
           'Integrations: WhatsApp Cloud API (webhooks with HMAC-SHA256, rate limiting with Redis), Tokko, Google Calendar and Mercado Libre (real estate vertical).',
-          'More than 1,200 backend tests (generated with the help of AI agents, Claude Code), CI on GitHub Actions and e2e tests with Playwright.',
-          'Vitrina (template for online stores and custom websites). Modular backend in FastAPI and async SQLAlchemy: 13 modules that can be enabled per client with no redeploy, 206 operations across 4 layers and 459 tests. SSR store with Astro on Cloudflare Workers and a dashboard in React 19 + TypeScript with a typed client generated from the OpenAPI spec.',
+          'More than 1,200 backend tests (generated with the help of AI agents, Claude Code), CI on GitHub Actions for the TuPropIA backend and e2e tests with Playwright.',
+          'Vitrina (template for online stores and custom websites). Modular backend in FastAPI and async SQLAlchemy: 14 modules that can be enabled per shop with no redeploy, 224 API operations across 4 layers and more than 500 backend tests. SSR store with Astro on Cloudflare Workers and a dashboard in React 19 + TypeScript with a typed client generated from the OpenAPI spec.',
           'Multi-provider AI (Claude or OpenAI) with LangChain and structured output: payment receipt reading where the AI extracts and the code decides (human in the loop), product descriptions as drafts, and per-call cost tracking with a monthly quota.',
           'Store assistant with LangGraph: tool calling with 9 tools (appointments and store queries), human confirmation of bookings with interrupt, a custom checkpointer validated against the LangGraph conformance suite, prompt injection defenses and a suite of 35 evaluation scenarios.',
         ],

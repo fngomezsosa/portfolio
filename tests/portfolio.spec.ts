@@ -230,12 +230,12 @@ test.describe('Sobre mí', () => {
     const section = page.locator('#sobre-mi');
     await expect(section.getByRole('img', { name: 'Federico Gómez, retrato profesional' })).toBeVisible();
     await expect(section).toContainText('Desarrollador backend con más de 11 años de experiencia en plataformas de turismo y e-commerce.');
-    await expect(section).toContainText('GP Tech, mi empresa de productos con IA, donde diseñé y desarrollé de punta a punta TuPropIA y TuAgencIA');
-    await expect(section).toContainText('Python como lenguaje principal desde 2023 (uso previo en AWS Lambda desde 2020)');
+    await expect(section).toContainText('GP Tech, mi empresa de productos con IA, donde desarrollamos con mi socio TuPropIA y TuAgencIA');
+    await expect(section).toContainText('Python como lenguaje principal desde 2023 (uso previo en AWS Lambda en TIJE Travel)');
     await expect(section.getByRole('listitem')).toHaveText([
       '11+ añosde experiencia',
       'Desde 2023Python como lenguaje principal',
-      '3 sistemaspropios, desarrollados de punta a punta',
+      '3 sistemasde GP Tech, mi empresa',
     ]);
     await section.getByRole('link', { name: /Ver mi experiencia/ }).click();
     await expect(page.locator('#experiencia')).toBeInViewport();
@@ -265,7 +265,7 @@ test.describe('GP Tech', () => {
     await expect(cards.nth(1)).toContainText('Bot conversacional con IA');
     await expect(cards.nth(1)).not.toContainText('Mercado Libre');
     await expect(cards.nth(2)).toContainText('Plantilla modular de tiendas y webs a medida');
-    await expect(cards.nth(2)).toContainText('Desarrollada para proyectos como Cinnadreams y Patitas.');
+    await expect(cards.nth(2)).toContainText('Pensada para comercios como una pastelería y una petshop.');
     await expect(cards.nth(2)).not.toContainText('Usada en proyectos');
     // Sin logo propio: nombre como texto, línea "Producto de GP Tech" con el logo chico y etiqueta.
     const byline = cards.nth(2).getByText('Producto de GP Tech');

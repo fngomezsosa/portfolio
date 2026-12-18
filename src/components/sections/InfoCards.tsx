@@ -10,6 +10,8 @@ export interface InfoCard {
   icon: ReactNode;
   title: string;
   text: string;
+  /** Línea adicional, debajo del texto. */
+  note?: string;
 }
 
 export function InfoCards({ id, title, subtitle, items }: { id: string; title: string; subtitle: string; items: InfoCard[] }) {
@@ -28,6 +30,7 @@ export function InfoCards({ id, title, subtitle, items }: { id: string; title: s
               <span className={styles.icon}>{item.icon}</span>
               <h3>{item.title}</h3>
               <p>{item.text}</p>
+              {item.note && <p>{item.note}</p>}
             </li>
           ))}
         </ul>
